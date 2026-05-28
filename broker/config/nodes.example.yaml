@@ -1,0 +1,20 @@
+# Node registry — physical machines the broker can place models on.
+# Each node runs a vllm-fleet-broker-agent on the listed agent_url.
+
+nodes:
+  - id: node-a
+    agent_url: http://127.0.0.1:18791
+    # Total GPU memory. The broker never claims more than safe_vram_gb
+    # (= total minus OS/CUDA overhead and the configured headroom).
+    total_vram_gb: 128
+    safe_vram_gb: 100
+    # Models that can be loaded here. By default a model can land anywhere;
+    # pin a model to specific nodes by listing them in the model's
+    # `allowed_nodes` (omitted from models.yaml = any).
+    tags: [gpu, primary]
+
+  - id: node-b
+    agent_url: http://192.0.2.11:18791  # RFC 5737 placeholder — change for your network
+    total_vram_gb: 128
+    safe_vram_gb: 100
+    tags: [gpu, secondary]

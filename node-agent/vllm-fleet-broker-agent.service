@@ -1,0 +1,26 @@
+[Unit]
+Description=vllm-fleet-broker node agent (GPU + vLLM lifecycle adapter)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vllmagent
+Group=vllmagent
+Environment=PATH=/opt/vllm-fleet-broker-agent/bin:/usr/local/bin:/usr/bin:/bin
+Environment=LOG_LEVEL=INFO
+Environment=PORT=18791
+EnvironmentFile=-/etc/vllm-fleet-broker-agent.env
+WorkingDirectory=/opt/vllm-fleet-broker-agent
+ExecStart=/opt/vllm-fleet-broker-agent/bin/python -m app.main
+Restart=always
+RestartSec=10
+TimeoutStartSec=60
+TimeoutStopSec=15
+
+# pynvml needs to read device files; no extra caps required.
+# This service does NOT need sudo itself — sudoers entry grants
+# narrow systemctl rights to its subprocesses only.
+
+[Install]
+WantedBy=multi-user.target

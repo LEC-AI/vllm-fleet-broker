@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+*-credentials.json
+secrets/
+
+# Runtime
+data/
+var/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Backups / editor cruft
+*.bak
+*.bak.*
+.idea/
+.vscode/
+*.swp
+.DS_Store
+.claude/
+
+# Local config overrides — copy *.example.yaml to live names and ignore live
+broker/config/models.yaml
+broker/config/nodes.yaml
+broker/config/priorities.yaml
+
+# Build artefacts
+dist/
+build/
+node_modules/

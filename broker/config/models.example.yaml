@@ -1,0 +1,63 @@
+# Example model registry for vllm-fleet-broker.
+#
+# Each entry describes a vLLM-served model that the broker can place on one or
+# more nodes. The broker reads this at startup and uses it to:
+#   - decide which model can satisfy a given task `class`
+#   - estimate VRAM cost when placing
+#   - know which systemd unit to start / sleep / wake on each node
+#
+# Required fields per model:
+#   id                      stable short name used by clients in task.model_class
+#   service_name            systemd unit on the node (typically vllm-<id>.service)
+#   port                    HTTP port the vLLM server listens on locally
+#   path                    HuggingFace model id or local path
+#   estimated_vram_gb       capacity planning hint (rounded up)
+#   tensor_parallel_size    1 for single-GPU, N for multi-GPU sharding
+#   max_context             context length the server was launched with
+#   classes                 list of capabilities this model fulfils
+#
+# Optional:
+#   sleep_after_idle_s      auto-sleep after this many seconds idle (0 = never)
+#   evict_after_sleep_s     auto-stop the systemd unit this many seconds after
+#                           the model enters sleep (0 = never)
+#   session_aware           true if vLLM was launched with `--enable-sleep-mode`
+#                           (required for sleep/wake admin endpoints)
+#   allowed_nodes           list of node IDs from nodes.yaml; if omitted, any
+#                           node with enough VRAM is eligible
+
+models:
+  - id: chat
+    service_name: vllm-chat.service
+    port: 8001
+    path: Qwen/Qwen3-VL-32B-Instruct-FP8
+    estimated_vram_gb: 20
+    tensor_parallel_size: 1
+    max_context: 32768
+    classes: [chat, chat_with_tools, vision]
+    sleep_after_idle_s: 300
+    evict_after_sleep_s: 1800
+    session_aware: true
+
+  - id: extract
+    service_name: vllm-extract.service
+    port: 8002
+    path: Qwen/Qwen3-30B-A3B-Instruct-2507-FP8
+    estimated_vram_gb: 45
+    tensor_parallel_size: 1
+    max_context: 262144
+    classes: [extraction, summarization, entities]
+    sleep_after_idle_s: 600
+    evict_after_sleep_s: 3600
+    session_aware: true
+    allowed_nodes: [node-a]
+
+  - id: embed
+    service_name: vllm-embed.service
+    port: 8003
+    path: BAAI/bge-large-en-v1.5
+    estimated_vram_gb: 3
+    tensor_parallel_size: 1
+    max_context: 512
+    classes: [embedding]
+    sleep_after_idle_s: 0  # keep always-on for ingestion workloads
+    session_aware: false

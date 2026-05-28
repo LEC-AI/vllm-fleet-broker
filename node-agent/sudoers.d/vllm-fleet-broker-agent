@@ -1,0 +1,23 @@
+# Allow the vllm-fleet-broker-agent service (running as user vllmagent / vllmagent) to
+# run a narrow set of systemctl commands on vllm-*.service units only.
+# Installed to /etc/sudoers.d/vllm-fleet-broker-agent by install.sh.
+# Validate with: sudo visudo -c -f /etc/sudoers.d/vllm-fleet-broker-agent
+
+Cmnd_Alias VLLM_FLEET_BROKER_CTL = \
+    /bin/systemctl start vllm-*.service, \
+    /bin/systemctl stop vllm-*.service, \
+    /bin/systemctl restart vllm-*.service, \
+    /bin/systemctl is-active vllm-*.service, \
+    /bin/systemctl status vllm-*.service, \
+    /bin/systemctl show vllm-*.service, \
+    /bin/systemctl list-unit-files --type=service --no-legend --no-pager vllm-*.service, \
+    /usr/bin/systemctl start vllm-*.service, \
+    /usr/bin/systemctl stop vllm-*.service, \
+    /usr/bin/systemctl restart vllm-*.service, \
+    /usr/bin/systemctl is-active vllm-*.service, \
+    /usr/bin/systemctl status vllm-*.service, \
+    /usr/bin/systemctl show vllm-*.service, \
+    /usr/bin/systemctl list-unit-files --type=service --no-legend --no-pager vllm-*.service
+
+vllmagent ALL=(root) NOPASSWD: VLLM_FLEET_BROKER_CTL
+vllmagent ALL=(root) NOPASSWD: VLLM_FLEET_BROKER_CTL
